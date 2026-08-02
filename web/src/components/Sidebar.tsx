@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, FileText, Folder, FolderOpen, BookOpen } from 'lucide-react';
+import { ChevronRight, FileText, Folder, FolderOpen, BookOpen, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 import type { FileNode } from '@/data/fileTree';
@@ -75,27 +75,51 @@ function FileTreeItem({
 }
 
 export default function Sidebar({ selectedFile, onFileSelect }: SidebarProps) {
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
-    <aside className="w-[280px] min-w-[280px] h-screen bg-[#0d0d0d] border-r border-white/10 flex flex-col">
-      <div className="flex items-center gap-2 px-4 py-4 border-b border-white/10">
-        <BookOpen className="h-5 w-5 text-neutral-400" />
-        <h1 className="text-sm font-semibold text-neutral-200 truncate">
-          Operation Docs
-        </h1>
+    <aside
+      className={`h-screen bg-[#0d0d0d] border-r border-white/10 flex flex-col transition-all duration-300 ease-in-out ${
+        collapsed ? 'w-[48px] min-w-[48px]' : 'w-[280px] min-w-[280px]'
+      }`}
+    >
+      <div className="flex items-center gap-2 px-3 py-4 border-b border-white/10">
+        {!collapsed && (
+          <>
+            <BookOpen className="h-5 w-5 text-neutral-400 shrink-0" />
+            <h1 className="text-sm font-semibold text-neutral-200 truncate flex-1">
+              Operation Docs
+            </h1>
+          </>
+        )}
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="h-5 w-5" />
+          ) : (
+            <PanelLeftClose className="h-5 w-5" />
+          )}
+        </button>
       </div>
-      <ScrollArea className="flex-1 overflow-auto">
-        <div className="py-2 px-1">
-          {fileTree.map((node) => (
-            <FileTreeItem
-              key={node.path}
-              node={node}
-              depth={0}
-              selectedFile={selectedFile}
-              onFileSelect={onFileSelect}
-            />
-          ))}
-        </div>
-      </ScrollArea>
+      {!collapsed && (
+        <ScrollArea className="flex-1 overflow-auto">
+          <div className="py-2 px-1">
+            {fileTree.map((node) => (
+              <FileTreeItem
+                key={node.path}
+                node={node}
+                depth={0}
+                selectedFile={selectedFile}
+                onFileSelect={onFileSelect}
+              />
+            ))}
+          </div>
+        </ScrollArea>
+      )}
     </aside>
   );
 }
